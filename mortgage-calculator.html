@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mortgage Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-group input {
+            flex: 1;
+        }
+
+        .currency-symbol {
+            color: #999;
+            font-weight: 600;
+            padding: 12px 15px;
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            border-right: none;
+            border-radius: 8px 0 0 8px;
+        }
+
+        .currency-input {
+            border-radius: 0 8px 8px 0 !important;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .reset-btn {
+            background: #f0f0f0;
+            color: #555;
+        }
+
+        .reset-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .results {
+            margin-top: 35px;
+            padding: 25px;
+            background: #f9f9f9;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .result-value {
+            color: #667eea;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .monthly-payment {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border: 2px solid #667eea;
+        }
+
+        .monthly-payment .result-label {
+            color: #999;
+            font-size: 13px;
+        }
+
+        .monthly-payment .result-value {
+            font-size: 28px;
+            color: #667eea;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .helper-text {
+            color: #999;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+                margin-bottom: 25px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏠 Mortgage Calculator</h1>
+        
+        <form id="mortgageForm">
+            <div class="form-group">
+                <label for="houseCost">House Cost</label>
+                <div class="input-group">
+                    <span class="currency-symbol">$</span>
+                    <input 
+                        type="number" 
+                        id="houseCost" 
+                        placeholder="Enter house cost" 
+                        step="1000" 
+                        min="0"
+                        required
+                        class="currency-input"
+                    >
+                </div>
+                <div class="error" id="houseCostError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="downPayment">Down Payment</label>
+                <div class="input-group">
+                    <span class="currency-symbol">$</span>
+                    <input 
+                        type="number" 
+                        id="downPayment" 
+                        placeholder="Enter down payment" 
+                        step="1000" 
+                        min="0"
+                        required
+                        class="currency-input"
+                    >
+                </div>
+                <div class="helper-text">Down payment as a percentage: <span id="dpPercentage">0</span>%</div>
+                <div class="error" id="downPaymentError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="interestRate">Annual Interest Rate</label>
+                <div class="input-group">
+                    <input 
+                        type="number" 
+                        id="interestRate" 
+                        placeholder="e.g., 5.5" 
+                        step="0.01" 
+                        min="0"
+                        max="100"
+                        required
+                    >
+                    <span style="color: #999; font-weight: 600; padding: 12px 15px;">%</span>
+                </div>
+                <div class="error" id="interestRateError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="amortizationYears">Amortization Period</label>
+                <div class="input-group">
+                    <input 
+                        type="number" 
+                        id="amortizationYears" 
+                        placeholder="e.g., 25" 
+                        step="1" 
+                        min="1"
+                        max="50"
+                        required
+                    >
+                    <span style="color: #999; font-weight: 600; padding: 12px 15px;">years</span>
+                </div>
+                <div class="error" id="amortizationYearsError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="basementIncome">Rented Basement Income (Monthly)</label>
+                <div class="input-group">
+                    <span class="currency-symbol">$</span>
+                    <input 
+                        type="number" 
+                        id="basementIncome" 
+                        placeholder="Enter monthly basement income" 
+                        step="100" 
+                        min="0"
+                        class="currency-input"
+                    >
+                </div>
+                <div class="helper-text">Leave blank if no basement rental income</div>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="calculate-btn">Calculate</button>
+                <button type="reset" class="reset-btn">Reset</button>
+            </div>
+        </form>
+
+        <div class="results" id="results">
+            <div class="result-item">
+                <span class="result-label">Principal Amount:</span>
+                <span class="result-value" id="principalAmount">$0.00</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Mortgage Payment:</span>
+                <span class="result-value" id="mortgagePayment">$0.00</span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Basement Income:</span>
+                <span class="result-value" id="basementIncomeDisplay">$0.00</span>
+            </div>
+            <div class="monthly-payment">
+                <div class="result-item">
+                    <span class="result-label">Total Monthly Payment (After Basement Income):</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-value" id="totalPayment">$0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('mortgageForm');
+        const houseCostInput = document.getElementById('houseCost');
+        const downPaymentInput = document.getElementById('downPayment');
+        const interestRateInput = document.getElementById('interestRate');
+        const amortizationYearsInput = document.getElementById('amortizationYears');
+        const basementIncomeInput = document.getElementById('basementIncome');
+        const resultsDiv = document.getElementById('results');
+
+        // Update down payment percentage
+        houseCostInput.addEventListener('change', updateDownPaymentPercentage);
+        downPaymentInput.addEventListener('change', updateDownPaymentPercentage);
+
+        function updateDownPaymentPercentage() {
+            const houseCost = parseFloat(houseCostInput.value) || 0;
+            const downPayment = parseFloat(downPaymentInput.value) || 0;
+            const percentage = houseCost > 0 ? ((downPayment / houseCost) * 100).toFixed(1) : 0;
+            document.getElementById('dpPercentage').textContent = percentage;
+        }
+
+        // Form submission
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Clear previous errors
+            document.querySelectorAll('.error').forEach(el => el.classList.remove('show'));
+            
+            // Get input values
+            const houseCost = parseFloat(houseCostInput.value);
+            const downPayment = parseFloat(downPaymentInput.value);
+            const annualInterestRate = parseFloat(interestRateInput.value);
+            const amortizationYears = parseFloat(amortizationYearsInput.value);
+            const basementIncome = parseFloat(basementIncomeInput.value) || 0;
+
+            // Validation
+            let isValid = true;
+
+            if (!houseCost || houseCost <= 0) {
+                showError('houseCostError', 'House cost must be greater than 0');
+                isValid = false;
+            }
+
+            if (!downPayment || downPayment < 0) {
+                showError('downPaymentError', 'Down payment must be 0 or greater');
+                isValid = false;
+            }
+
+            if (downPayment > houseCost) {
+                showError('downPaymentError', 'Down payment cannot exceed house cost');
+                isValid = false;
+            }
+
+            if (!annualInterestRate || annualInterestRate < 0) {
+                showError('interestRateError', 'Interest rate must be 0 or greater');
+                isValid = false;
+            }
+
+            if (!amortizationYears || amortizationYears < 1) {
+                showError('amortizationYearsError', 'Amortization period must be at least 1 year');
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            // Calculate mortgage
+            const principal = houseCost - downPayment;
+            const monthlyInterestRate = annualInterestRate / 1200;
+            const numPayments = amortizationYears * 12;
+
+            let mortgagePayment = 0;
+            if (monthlyInterestRate === 0) {
+                // If no interest, simple division
+                mortgagePayment = principal / numPayments;
+            } else {
+                // Standard mortgage formula
+                mortgagePayment = (principal * monthlyInterestRate * Math.pow(1 + monthlyInterestRate, numPayments)) 
+                    / (Math.pow(1 + monthlyInterestRate, numPayments) - 1);
+            }
+
+            const totalPayment = mortgagePayment - basementIncome;
+
+            // Display results
+            document.getElementById('principalAmount').textContent = '$' + principal.toFixed(2);
+            document.getElementById('mortgagePayment').textContent = '$' + mortgagePayment.toFixed(2);
+            document.getElementById('basementIncomeDisplay').textContent = '$' + basementIncome.toFixed(2);
+            document.getElementById('totalPayment').textContent = '$' + totalPayment.toFixed(2);
+
+            resultsDiv.classList.add('show');
+        });
+
+        // Reset form
+        form.addEventListener('reset', function() {
+            resultsDiv.classList.remove('show');
+            document.querySelectorAll('.error').forEach(el => el.classList.remove('show'));
+            document.getElementById('dpPercentage').textContent = '0';
+        });
+
+        function showError(elementId, message) {
+            const errorEl = document.getElementById(elementId);
+            errorEl.textContent = message;
+            errorEl.classList.add('show');
+        }
+    </script>
+</body>
+</html>

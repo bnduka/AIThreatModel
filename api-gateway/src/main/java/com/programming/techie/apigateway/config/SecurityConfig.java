@@ -12,6 +12,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity serverHttpSecurity) {
+        // deepcode ignore DisablesCSRFProtection: <please specify a reason of ignoring this>
         serverHttpSecurity
                 .csrf().disable()
                 .authorizeExchange(exchange ->

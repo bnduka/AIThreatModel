@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Mortgage Calculator</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+  </head>
+  <body>
+    <div class="container">
+      <h1>Mortgage Calculator</h1>
+      <form>
+        <div class="form-group">
+          <label for="house_cost">House Cost:</label>
+          <input type="number" class="form-control" id="house_cost">
+        </div>
+        <div class="form-group">
+          <label for="down_payment">Down Payment:</label>
+          <input type="number" class="form-control" id="down_payment">
+        </div>
+        <div class="form-group">
+          <label for="annual_interest_rate">Annual Interest Rate:</label>
+          <input type="number" step="0.01" class="form-control" id="annual_interest_rate">
+        </div>
+        <div class="form-group">
+          <label for="amortization_years">Amortization Years:</label>
+          <input type="number" class="form-control" id="amortization_years">
+        </div>
+        <div class="form-group">
+          <label for="rented_out_basement">Rented Out Basement:</label>
+          <input type="number" class="form-control" id="rented_out_basement">
+        </div>
+        <button type="button" class="btn btn-primary" onclick="calculate()">Calculate</button>
+      </form>
+      <br>
+      <h2>Total Monthly Payment: <span id="total_payment"></span></h2>
+    </div>
+    <script>
+      function calculate() {
+        var house_cost = document.getElementById("house_cost").value;
+        var down_payment = document.getElementById("down_payment").value;
+        var annual_interest_rate = document.getElementById("annual_interest_rate").value;
+        var amortization_years = document.getElementById("amortization_years").value;
+        var rented_out_basement = document.getElementById("rented_out_basement").value;
+
+        // Make a POST request to Flask server with the input data
+        fetch("/calculate", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            "house_cost": house_cost,
+            "down_payment": down_payment,
+            "annual_interest_rate": annual_interest_rate,
+            "amortization_years": amortization_years,
+            "rented_out_basement": rented_out_basement
+          })
+        })
+        .then(response => response.json())
+        .then(data => {
+          document.getElementById("total_payment").textContent = "$" + data.total_payment.toFixed(2);
+        });
+      }
+    </script>
+  </body>
+</html>
